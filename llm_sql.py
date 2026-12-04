@@ -9,8 +9,8 @@ load_dotenv()
 
 MODEL_NAME = os.getenv("LLM_MODEL", "gemini-3.5-flash-lite")
 
-def _init_client():
-    # Check st.secrets first for Streamlit Cloud deployment, fallback to env var
+def get_gemini_client():
+    """Initialize Gemini client from Streamlit secrets or environment variables."""
     api_key = os.getenv("GEMINI_API_KEY")
     try:
         import streamlit as st
@@ -19,8 +19,6 @@ def _init_client():
     except Exception:
         pass
     return genai.Client(api_key=api_key) if api_key else genai.Client()
-
-client = _init_client()
 
 class GenerateSql(BaseModel):
     sql: str
@@ -40,7 +38,7 @@ Schema:
 
 def generate_sql(question: str, schema_text: str) -> dict:
     """Sends the question + schema to Gemini and returns structured SQL output."""
-    response = client.models.generate_content(
+    response = get_gemini_client().models.generate_content(
         model=MODEL_NAME,
         contents=question,
         config=types.GenerateContentConfig(

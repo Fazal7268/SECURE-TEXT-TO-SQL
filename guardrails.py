@@ -42,6 +42,13 @@ def sanitize_user_input(question: str, max_chars: int = 300) -> str:
     return clean
 
 
+def _strip_literals_and_comments(sql: str) -> str:
+    """Remove SQL string literals and comments before keyword scanning."""
+    no_literals = re.sub(r"'(?:''|[^'])*'", "''", sql)
+    no_block_comments = re.sub(r"/\*.*?\*/", " ", no_literals, flags=re.DOTALL)
+    return re.sub(r"--[^\n]*", " ", no_block_comments)
+
+
 def check_sql_is_safe(sql: str) -> None:
     """Blocks any statement that modifies the database, reads external files,
     or attempts multi-statement execution."""
@@ -60,13 +67,15 @@ def check_sql_is_safe(sql: str) -> None:
             f"Blocked operation: '{stmt_type}' statements are not permitted. Read-only queries only."
         )
 
-    # Secondary check against keyword list in case sqlparse misses an inline keyword/function
-    upper_sql = sql.upper()
+    # Scan stripped SQL so filter values like 'DELETE' or 'UPDATE' do not trigger false positives
+    cleaned_sql = _strip_literals_and_comments(sql)
+    upper_sql = cleaned_sql.upper()
     for kw in BLOCKED_KEYWORDS:
         if re.search(rf"\b{kw}\b", upper_sql):
             raise GuardrailViolation(f"Blocked: query contains forbidden keyword or function '{kw}'.")
 
-    if not upper_sql.strip().startswith("SELECT") and not upper_sql.strip().startswith("WITH"):
+    stripped = upper_sql.strip()
+    if not stripped.startswith("SELECT") and not stripped.startswith("WITH"):
         raise GuardrailViolation("Only SELECT (or WITH ... SELECT) statements are allowed.")
 
 

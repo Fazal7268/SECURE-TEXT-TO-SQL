@@ -3,7 +3,6 @@ Headless browser keep-alive script for Streamlit Community Cloud.
 Navigates to the live deployment, establishes WebSocket communication,
 and automatically clicks 'Yes, get this app back up!' if hibernated.
 """
-import sys
 from playwright.sync_api import sync_playwright
 
 TARGET_URL = "https://fazal-secure-text-to-sql.streamlit.app/"

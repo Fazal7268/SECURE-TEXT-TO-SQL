@@ -1,5 +1,4 @@
 import os
-import sys
 import time
 from playwright.sync_api import sync_playwright
 
@@ -188,7 +187,7 @@ def run_tests():
         page.screenshot(path="test_screenshots/08_final_state.png")
 
         browser.close()
-        log(">>> ALL LIVE TESTS PASSED! EVERY BUTTON AND OPTION CONFIRMED WORKING! <<<")
+        log("Live UI checks passed.")
 
 if __name__ == "__main__":
     run_tests()

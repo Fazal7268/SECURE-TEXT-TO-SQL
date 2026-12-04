@@ -122,10 +122,7 @@ def run_query(request: Request, body: QueryRequest):
     try:
         with engine.connect() as conn:
             if getattr(engine.dialect, "name", "") == "duckdb":
-                try:
-                    conn.execute(text("SET enable_external_access = false;"))
-                except Exception:
-                    pass
+                conn.execute(text("SET enable_external_access = false;"))
             df = pd.read_sql(text(sql), conn)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Query execution failed: {e}")

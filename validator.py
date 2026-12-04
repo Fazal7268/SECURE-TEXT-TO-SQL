@@ -103,10 +103,11 @@ Rate on a scale of 1-5 how accurately this SQL query answers the question."""
             ),
         )
         parsed = json.loads(response.text)
-        return {"score": int(parsed["score"]), "reason": parsed["reason"]}
+        score = max(1, min(5, int(parsed["score"])))
+        return {"score": score, "reason": str(parsed["reason"])}
     except Exception:
-        # Fallback if evaluation fails or returns unexpected format
-        return {"score": 3, "reason": "Judge response could not be parsed."}
+        # Avoid crashing the UI/API if the judge call or JSON response fails
+        return {"score": 3, "reason": "Judge unavailable; fallback score assigned."}
 
 def compute_confidence(schema_passed: bool, judge_score: int) -> str:
     """Combines deterministic schema check and semantic evaluation into a confidence badge."""

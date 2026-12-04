@@ -32,7 +32,7 @@ def run(label, fn):
         results.append((label, False))
 
 
-print("\n── Setup ────────────────────────────────────────")
+print("\n[Setup]")
 bootstrap_database()
 init_db()
 engine = create_engine(f"duckdb:///{DB_PATH}", poolclass=NullPool)
@@ -41,7 +41,7 @@ schema_text = schema_to_prompt_string(schema)
 known_ids = all_known_identifiers(schema)
 print(f"  Schema loaded — {len(schema)} table(s): {list(schema.keys())[:5]}")
 
-print("\n── Test 1: Guardrails ───────────────────────────")
+print("\n[Test 1: Guardrails]")
 
 
 def test_select_passes():
@@ -89,7 +89,7 @@ run("TRUNCATE is blocked", test_truncate_blocked)
 run("Row limit appended when missing", test_row_limit_added)
 run("Row limit not doubled if already present", test_row_limit_not_doubled)
 
-print("\n── Test 2: LLM SQL Generation ───────────────────")
+print("\n[Test 2: LLM SQL Generation]")
 
 sql_result = None
 
@@ -110,7 +110,7 @@ def test_generated_sql_is_safe():
 run("LLM generates valid SQL", test_generate_sql)
 run("Generated SQL passes guardrail", test_generated_sql_is_safe)
 
-print("\n── Test 3: DB Execution ─────────────────────────")
+print("\n[Test 3: DB Execution]")
 
 df_result = None
 
@@ -134,7 +134,7 @@ def test_direct_query():
 run("Generated SQL executes against DuckDB", test_query_executes)
 run("Direct SQL executes correctly", test_direct_query)
 
-print("\n── Test 4: Schema Validator ─────────────────────")
+print("\n[Test 4: Schema Validator]")
 
 
 def test_schema_match_valid():
@@ -150,7 +150,7 @@ def test_schema_match_fake_table():
 run("Valid SQL passes schema check", test_schema_match_valid)
 run("Fake table fails schema check", test_schema_match_fake_table)
 
-print("\n── Test 5: LLM Judge + Confidence ───────────────")
+print("\n[Test 5: LLM Judge + Confidence]")
 
 
 def test_llm_judge():
@@ -174,7 +174,7 @@ def test_confidence_levels():
 run("LLM judge returns valid score", test_llm_judge)
 run("Confidence levels map correctly", test_confidence_levels)
 
-print("\n── Test 6: Advanced Security & Injection Defense ──")
+print("\n[Test 6: Advanced Security & Injection Defense]")
 
 
 def test_multi_statement_blocked():
@@ -230,7 +230,7 @@ run("Prompt injection pattern blocked", test_prompt_injection_blocked)
 run("300-char question length limit enforced", test_length_limit_enforced)
 run("Audit log records queries cleanly", test_audit_log_working)
 
-print("\n── Summary ──────────────────────────────────────")
+print("\n[Summary]")
 passed = sum(1 for _, ok in results if ok)
 total = len(results)
 print(f"  {passed}/{total} tests passed")

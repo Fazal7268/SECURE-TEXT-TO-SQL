@@ -5,6 +5,7 @@ Injected into the LLM prompt on every request instead of raw table contents.
 """
 
 from sqlalchemy import inspect, text
+from sqlalchemy.exc import SQLAlchemyError
 
 
 def _get_duckdb_schema(engine) -> dict:
@@ -39,7 +40,7 @@ def _get_duckdb_schema(engine) -> dict:
                         "column": col_list,
                         "references": f"{ref_tbl}({ref_list})",
                     })
-        except Exception:
+        except SQLAlchemyError:
             pass
     return schema
 
@@ -50,7 +51,7 @@ def get_schema_dict(engine) -> dict:
     if getattr(engine.dialect, "name", "") == "duckdb":
         try:
             return _get_duckdb_schema(engine)
-        except Exception:
+        except SQLAlchemyError:
             pass
 
     inspector = inspect(engine)
@@ -59,11 +60,11 @@ def get_schema_dict(engine) -> dict:
     for table_name in inspector.get_table_names():
         try:
             columns = inspector.get_columns(table_name)
-        except Exception:
+        except SQLAlchemyError:
             columns = []
         try:
             fks = inspector.get_foreign_keys(table_name)
-        except Exception:
+        except SQLAlchemyError:
             fks = []
 
         schema[table_name] = {

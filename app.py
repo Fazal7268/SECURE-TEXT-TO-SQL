@@ -156,7 +156,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ── Cached resource functions — only run once per session ─────────────────────
+# Cached resources per Streamlit session
 
 @st.cache_resource
 def get_demo_engine():
@@ -192,7 +192,7 @@ def cached_llm_judge(question: str, sql: str, sample: str):
     return llm_judge(question, sql, sample)
 
 
-# ── Header ────────────────────────────────────────────────────────────────────
+# Header
 st.markdown("""
 <div class="page-header">
     <h2>Secure Text-to-SQL</h2>
@@ -201,7 +201,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ── Sidebar ───────────────────────────────────────────────────────────────────
+# Sidebar database selector
 st.sidebar.markdown("**Database source**")
 
 db_source_type = st.sidebar.radio(
@@ -265,7 +265,7 @@ st.sidebar.caption(
 )
 
 
-# ── Schema ────────────────────────────────────────────────────────────────────
+# Active schema inspection
 if engine is None:
     st.warning("Select a database source from the sidebar to get started.")
     st.stop()
@@ -280,7 +280,7 @@ with st.expander("Active schema", expanded=False):
     st.code(schema_text, language="text")
 
 
-# ── Session state & Security ──────────────────────────────────────────────────
+# Session state and per-session cooldown
 if "user_query" not in st.session_state:
     st.session_state.user_query = ""
 if "auto_run" not in st.session_state:
@@ -308,7 +308,7 @@ def check_session_rate_limit(max_per_min: int = 5, cooldown_sec: int = 3) -> tup
     return True, ""
 
 
-# ── Quick queries ─────────────────────────────────────────────────────────────
+# Quick query shortcuts
 st.markdown('<div class="label">Quick queries</div>', unsafe_allow_html=True)
 
 c1, c2, c3, c4 = st.columns([1, 1.2, 1.4, 1])
@@ -326,7 +326,7 @@ if c4.button("Test guardrail"):
     st.session_state.auto_run = True
 
 
-# ── Question input ────────────────────────────────────────────────────────────
+# Question input
 st.markdown('<div class="label">Question</div>', unsafe_allow_html=True)
 
 question = st.text_input(
@@ -349,7 +349,7 @@ if st.session_state.auto_run:
     st.session_state.auto_run = False
 
 
-# ── Pipeline ──────────────────────────────────────────────────────────────────
+# Query execution pipeline
 if should_run and question:
 
     # 1. Rate limiting
@@ -395,10 +395,7 @@ if should_run and question:
     try:
         with engine.connect() as conn:
             if getattr(engine.dialect, "name", "") == "duckdb":
-                try:
-                    conn.execute(text("SET enable_external_access = false;"))
-                except Exception:
-                    pass
+                conn.execute(text("SET enable_external_access = false;"))
             df = pd.read_sql(text(safe_sql), conn)
     except Exception as e:
         st.error(f"Execution failed: {e}")

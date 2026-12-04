@@ -1,6 +1,6 @@
 import sqlite3
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 AUDIT_DB = os.getenv("AUDIT_DB_PATH", "data/audit.db")
 
@@ -40,7 +40,7 @@ def log_query(
            (timestamp, question, sql_generated, confidence, judge_score, row_count, blocked, blocked_reason)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
         (
-            datetime.utcnow().isoformat(),
+            datetime.now(timezone.utc).isoformat(),
             question,
             sql,
             confidence,

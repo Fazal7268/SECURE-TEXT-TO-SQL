@@ -1,3 +1,4 @@
+import html
 import os
 import time
 import pandas as pd
@@ -226,10 +227,11 @@ elif db_source_type == "Upload SQLite/DuckDB File":
     if uploaded_file is not None:
         upload_dir = "data/uploads"
         os.makedirs(upload_dir, exist_ok=True)
-        db_file_path = os.path.join(upload_dir, uploaded_file.name)
+        safe_filename = os.path.basename(uploaded_file.name)
+        db_file_path = os.path.join(upload_dir, safe_filename)
         with open(db_file_path, "wb") as f:
             f.write(uploaded_file.getbuffer())
-        ext = os.path.splitext(uploaded_file.name)[1].lower()
+        ext = os.path.splitext(safe_filename)[1].lower()
         try:
             engine = get_file_engine(db_file_path, is_duckdb=(ext == ".duckdb"))
             st.sidebar.success(f"Connected to {uploaded_file.name}")
@@ -378,7 +380,7 @@ if should_run and question:
     st.markdown('<div class="label">Generated SQL</div>', unsafe_allow_html=True)
     st.code(sql, language="sql")
     st.markdown(
-        f'<div class="explanation-card"><p>{explanation}</p></div>',
+        f'<div class="explanation-card"><p>{html.escape(explanation)}</p></div>',
         unsafe_allow_html=True,
     )
 
@@ -441,7 +443,7 @@ if should_run and question:
     <div style="margin-top:18px;">
         <div class="label" style="margin-top:0;">Confidence</div>
         <span class="badge {badge_class}">{confidence}</span>
-        <div class="judge-text">{judge['reason']}</div>
+        <div class="judge-text">{html.escape(judge['reason'])}</div>
     </div>
     """, unsafe_allow_html=True)
 

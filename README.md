@@ -1,8 +1,9 @@
-# text2sql-guardrails
+# Secure Text-to-SQL
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://fazal-secure-text-to-sql.streamlit.app/)
 
 A natural language to SQL query engine with a **FastAPI backend** and a **Streamlit frontend**. Translates English questions into SQL, enforces execution guardrails, and validates against hallucinations using deterministic schema checks and an LLM judge.
+*(Built with Python, FastAPI, Streamlit, DuckDB, and Google Gemini; AI coding assistance was used during development and refactoring.)*
 
 🚀 **Live Interactive Demo:** [https://fazal-secure-text-to-sql.streamlit.app/](https://fazal-secure-text-to-sql.streamlit.app/)
 
@@ -112,7 +113,9 @@ venv\Scripts\activate
 source venv/bin/activate
 
 # Install dependencies
-pip install -r requirements.txt pymysql
+pip install -r requirements.txt
+# Optional: pip install pymysql        (for MySQL connection URLs)
+# Optional: pip install playwright     (for live UI tests in test_all_live_actions.py)
 
 # Configure environment
 cp .env.example .env
@@ -157,7 +160,7 @@ curl -X POST http://localhost:8080/query \
 ```json
 {
   "question": "Which artist has the most tracks?",
-  "sql": "SELECT artists.name, COUNT(*) AS track_count FROM tracks JOIN albums ON tracks.album_id = albums.album_id JOIN artists ON albums.artist_id = artists.artist_id GROUP BY artists.name ORDER BY track_count DESC LIMIT 500;",
+  "sql": "SELECT artists.name, COUNT(*) AS track_count FROM tracks JOIN albums ON tracks.album_id = albums.album_id JOIN artists ON albums.artist_id = artists.artist_id GROUP BY artists.name ORDER BY track_count DESC LIMIT 200;",
   "confidence": "High",
   "judge_score": 5,
   "row_count": 4,
@@ -193,10 +196,13 @@ curl "http://localhost:8080/history?status=blocked"
 The repository includes test suites covering safety guardrails, AST parsing, schema validation, LLM generation, execution, and judge confidence:
 
 ```bash
-# Core pipeline & security integration tests (20 checks: guardrails, injections, AST, DuckDB, confidence, audit)
+# Offline unit & API tests (no Gemini API key required)
+python -m unittest test_unit.py -v
+
+# Core pipeline & security integration tests (requires GEMINI_API_KEY)
 python test_pipeline.py
 
-# End-to-end query test suite
+# End-to-end query test suite (requires GEMINI_API_KEY)
 python test_cases.py
 ```
 
@@ -216,7 +222,7 @@ If testing against the default Chinook dataset, these sample prompts highlight d
 
 ## Roadmap
 
-- [ ] Add support for CTEs (`WITH` clauses) and subquery alias scoping in the schema validator.
+- [ ] Add subquery alias scoping in the schema validator (top-level CTE names are handled).
 - [ ] Implement query cost estimation / query plan inspection before execution.
 - [ ] Add query history and caching for repeated natural language queries.
 

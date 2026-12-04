@@ -159,14 +159,16 @@ def test_llm_judge():
     judge = llm_judge("show all artists", sql_result["sql"], sample)
     assert "score" in judge and isinstance(judge["score"], int), "Bad judge response"
     assert "reason" in judge and judge["reason"], "Missing reason"
-    assert 0 <= judge["score"] <= 10, f"Score out of range: {judge['score']}"
+    assert 1 <= judge["score"] <= 5, f"Score out of range (1-5): {judge['score']}"
     print(f"         → score={judge['score']}, reason={judge['reason'][:60]}...")
 
 
 def test_confidence_levels():
-    assert compute_confidence(True, 9) == "High"
-    assert compute_confidence(False, 3) == "Low"
-    assert compute_confidence(True, 1) in ("Low", "Medium")
+    assert compute_confidence(True, 5) == "High"
+    assert compute_confidence(True, 4) == "High"
+    assert compute_confidence(True, 3) == "Medium"
+    assert compute_confidence(True, 2) == "Low"
+    assert compute_confidence(False, 5) == "Low"
 
 
 run("LLM judge returns valid score", test_llm_judge)
